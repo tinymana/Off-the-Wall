@@ -10,6 +10,7 @@
     "preview": "vite preview --host",
     "test": "vitest run",
     "sim": "tsx tools/simulate.ts",
+    "dynasty": "tsx tools/dynasty.ts",
     "novice": "tsx tools/novice.ts",
     "server": "tsx server/index.ts",
     "characters": "python3 tools/build_characters.py"

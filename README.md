@@ -12,7 +12,7 @@ Needs Node 20 or newer.
 npm install
 npm run dev        # http://localhost:5173, also reachable from a phone on the same Wi-Fi
 npm run build      # type-check and build to dist/
-npm run test       # 60+ automated tests, including the online server over real sockets
+npm run test       # 75+ automated tests, including the online server over real sockets
 ```
 
 Extras:
@@ -20,6 +20,7 @@ Extras:
 ```
 npm run server     # online server on port 8787
 npm run sim        # AI v AI matches with balance numbers, e.g. npm run sim -- 20 lockdown vice 2
+npm run dynasty    # autopilot dynasties over many seasons, for balance
 npm run novice     # a clumsy simulated human against early career crews
 npm run characters # rebuild the character models (Python: numpy scikit-image fast-simplification)
 ```
@@ -35,7 +36,7 @@ Quick links while developing: `/?match=vice&arena=neon&d=2` starts a match again
 | `src/config` | **All balance numbers**: physics, movement, tricks, Hype, Mayhem, economy, crews, arenas |
 | `src/sim` | The match itself. No graphics, no browser. Shared by the game, the tests and the server |
 | `src/render` | Toon shaders, characters, animation, arenas, effects, camera |
-| `src/career` | Roster generation, career rules, saves |
+| `src/career` | Roster generation, career rules, Dynasty, saves |
 | `src/game` | Match runner, replays, training drills |
 | `src/ui`, `src/input`, `src/audio` | Menus and HUD, controls, sound |
 | `src/net`, `server` | Online client and server |

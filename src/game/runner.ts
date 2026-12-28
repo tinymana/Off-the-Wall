@@ -16,7 +16,7 @@ import { TouchPad } from '../ui/touch';
 import type { App } from '../main';
 import type { Drill } from './training';
 
-export interface MatchCfg { setup: MatchSetup; arena: ArenaDef; devices: Device[]; intro?: { who: string; line: string }[]; net?: NetClient; drill?: Drill; demo?: boolean; onEnd: (m: Match, quit: boolean) => void }
+export interface MatchCfg { setup: MatchSetup; arena: ArenaDef; devices: Device[]; intro?: { who: string; line: string }[]; net?: NetClient; drill?: Drill; demo?: boolean; quitLabel?: string; onEnd: (m: Match, quit: boolean) => void }
 const ANKLE: Record<string, string[]> = { fall: ['BROKEN!', 'SIT DOWN!'], spinout: ['WHERE’D HE GO?', 'TOO SLOW!'], wrongfoot: ['TOO SLOW!', 'WRONG WAY!'], wallsplat: ['OFF THE WALL!'] };
 const SPECTACULAR = ['bicycle', 'scorpion', 'volley', 'divehead', 'wall', 'mayhem', 'rabona', 'backheel', 'finesse', 'chip'];
 

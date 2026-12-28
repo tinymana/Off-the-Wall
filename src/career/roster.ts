@@ -47,7 +47,7 @@ export function makeAttrs(level: number, arch: string, r: Rng): Attrs {
   return a;
 }
 const HOODS: Record<string, number[]> = { foundry: [1, 2, 3, 4, 5, 6], borough: [1, 2, 3, 4, 5, 6, 7], afterhours: [1, 2, 3, 4, 5], sotano: [2, 3, 3, 4], rooftop: [1, 3, 4, 5, 6, 7], platform: [0, 1, 3, 5, 6, 7], docks: [0, 0, 1, 2, 3], bunker: [0, 1, 1, 2, 3], neon: [0, 1, 1, 2], highroller: [0, 1, 2, 4, 6], thunderdome: [0, 2, 4, 5, 7] };
-const hairFor = (sex: 'm' | 'f', r: Rng) => r.pick(sex === 'f' ? ['ponytail', 'braids', 'puff', 'bun', 'long', 'short', 'undercut', 'curly'] : ['buzz', 'fade', 'flattop', 'short', 'slick', 'spiky', 'curly', 'afro', 'dreads', 'mohawk', 'bald', 'undercut']);
+export const hairFor = (sex: 'm' | 'f', r: Rng) => r.pick(sex === 'f' ? ['ponytail', 'braids', 'puff', 'bun', 'long', 'short', 'undercut', 'curly'] : ['buzz', 'fade', 'flattop', 'short', 'slick', 'spiky', 'curly', 'afro', 'dreads', 'mohawk', 'bald', 'undercut']);
 export function makeLook(sex: 'm' | 'f', arch: string, skin: number, hair: string, r: Rng, accent: string, shoe: string): Look {
   const big = arch === 'THE TANK' ? 0.85 : arch === 'THE WALL' ? 0.65 : arch === 'THE GHOST' || arch === 'THE MAGICIAN' ? 0.25 : 0.45, bald = hair === 'beardo';
   return { sex, skin, face: Math.floor(r.next() * 8), hair: bald ? 'slick' : hair, hairColor: r.chance(0.14) ? r.pick(HAIR_COLORS.slice(4)) : r.pick(HAIR_COLORS.slice(0, skin > 3 ? 2 : 4)), beard: sex === 'm' ? (bald ? 4 : Math.floor(r.next() * 5)) : 0, brow: Math.floor(r.next() * 4),
@@ -55,17 +55,17 @@ export function makeLook(sex: 'm' | 'f', arch: string, skin: number, hair: strin
     headband: r.chance(0.2) && !['bald', 'buzz', 'mohawk'].includes(hair) ? accent : '', hat: '', earring: r.chance(sex === 'f' ? 0.7 : 0.3), wrist: r.chance(0.5) ? r.pick(['#141414', '#f2f2f2', accent]) : '', sleeve: r.chance(0.18) ? r.pick(['#141414', '#f2f2f2']) : '',
     top: arch === 'THE WALL' ? 'jersey' : r.chance(0.55) ? 'tank' : 'jersey', bottom: r.chance(0.88) ? 'shorts' : 'joggers', socks: r.pick(['#f4f1ea', '#f4f1ea', '#1a1a1e', accent]), shoe, shoeAccent: accent };
 }
-const ARCH_OUT = Object.keys(ARCHETYPES).filter((a) => a !== 'THE WALL');
+export const ARCH_OUT = Object.keys(ARCHETYPES).filter((a) => a !== 'THE WALL');
 const SHOES: [string, string][] = [['#ff2f92', '#ffee00'], ['#17c9d9', '#ffffff'], ['#ffee00', '#17171b'], ['#f4f1ea', '#e02a2a'], ['#17171b', '#8dff3a'], ['#ff7a00', '#17171b'], ['#7a3cff', '#ffee00']];
-const TRICK_POOL = [TRICKS.filter((t) => t.tier === 0).map((t) => t.id), TRICKS.filter((t) => t.tier === 1).map((t) => t.id), TRICKS.filter((t) => t.tier === 2).map((t) => t.id)];
+export const TRICK_POOL = [TRICKS.filter((t) => t.tier === 0).map((t) => t.id), TRICKS.filter((t) => t.tier === 1).map((t) => t.id), TRICKS.filter((t) => t.tier === 2).map((t) => t.id)];
 function tricksFor(level: number, freestyle: number, sig: string, r: Rng) { const s = new Set([...STARTER_TRICKS, sig]); for (const t of TRICK_POOL[0]) s.add(t); for (const t of TRICK_POOL[1]) if (r.chance((freestyle - 35) / 55)) s.add(t); for (const t of TRICK_POOL[2]) if (r.chance((freestyle - 62) / 45)) s.add(t); void level; return [...s]; }
 
-function build(id: string, first: string, nick: string, last: string, sex: 'm' | 'f', arch: string, hair: string, num: number, sig: string, level: number, ar: ArenaDef, crew: CrewDef, r: Rng): Player {
+export function build(id: string, first: string, nick: string, last: string, sex: 'm' | 'f', arch: string, hair: string, num: number, sig: string, level: number, ar: ArenaDef, crew: CrewDef, r: Rng): Player {
   const attrs = makeAttrs(level, arch, r), skin = r.pick(HOODS[ar.id]), shoe = r.pick(SHOES), look = makeLook(sex, arch, skin, hair, r, crew.colors[2] === '#ffffff' ? crew.colors[0] : crew.colors[2], shoe[0]); look.shoeAccent = shoe[1];
   const age = 17 + Math.floor(r.next() * 17);
   return { id, name: `${first} ${last}`, nick, number: num, attrs, foot: r.chance(0.24) ? -1 : 1, archetype: arch, signature: sig, tricks: tricksFor(level, attrs.freestyle, sig, r), look, hometown: ar.city === 'THE UNDERGROUND' ? 'Unknown' : title(ar.city), age, height: look.height, body: look.build > 0.7 ? 'Powerful' : look.build < 0.32 ? 'Lean' : 'Athletic', personality: r.pick(PERSONALITIES), role: ARCHETYPES[arch].role, potential: clamp(level + Math.round((34 - age) * 0.7 + r.next() * 6), level, 99), celebration: Math.floor(r.next() * 5), crew: crew.id, morale: 70, chem: 50, xp: 0, sp: 0, level: 1 };
 }
-const title = (s: string) => s.toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase());
+export const title = (s: string) => s.toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase());
 
 const cache = new Map<string, Player[]>();
 let nickAt = 0;
@@ -87,7 +87,7 @@ export function teamOf(id: string, boost = 0): TeamSetup {
   const { crew } = crewDef(id); const players = crewPlayers(id).map((p) => (boost ? { ...p, attrs: Object.fromEntries(ATTRS.map((k) => [k, clamp(p.attrs[k] + boost, 1, 99)])) as Attrs } : p));
   return { name: crew.name, short: crew.short, style: crew.style, mayhem: crew.mayhem, players, colors: { primary: crew.colors[0], secondary: crew.colors[1], accent: crew.colors[2], gk: gkColor(crew.colors[0]) }, crest: crew.id };
 }
-const gkColor = (c: string) => { const n = parseInt(c.slice(1), 16), l = ((n >> 16) * 3 + ((n >> 8) & 255) * 6 + (n & 255)) / 10; return l > 150 ? '#4a4f5c' : '#b9bec9'; };
+export const gkColor = (c: string) => { const n = parseInt(c.slice(1), 16), l = ((n >> 16) * 3 + ((n >> 8) & 255) * 6 + (n & 255)) / 10; return l > 150 ? '#4a4f5c' : '#b9bec9'; };
 export const teamOvr = (t: { players: Athlete[] }) => Math.round(t.players.slice(0, 5).reduce((s, p, i) => s + overall(p.attrs, i === 0), 0) / Math.min(5, t.players.length));
 
 /** The house team used in Play Now, modelled on the key art. */

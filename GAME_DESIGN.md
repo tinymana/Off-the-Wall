@@ -30,6 +30,18 @@ They read only the ball's current position and velocity, never spin, aim or inte
 ## AI
 Roles are assigned six times a second: press, double, cover, mark, anchor, outlet, support, runner, chase. Difficulty changes reaction time, decision speed, error and willingness. It never touches physics or your shots.
 
+## Dynasty
+Run one crew season after season, separate from the story career. Found a crew in the bottom division or take over any of the 33.
+
+- **League**: 4 divisions of 8, 7 matches, top 4 to the playoffs. Both finalists go up, the bottom two go down. One or two crews wait outside and replace the worst crew in the bottom division.
+- **Matches**: play, watch (AI v AI in the real engine) or sim. Simulated results come from crew strength and go to a golden goal; they are deliberately kinder to underdogs than AI v AI matches in the engine. Opponent difficulty follows their rating plus the setting picked at the start. Quitting is a 3-0 loss.
+- **People**: players climb toward their potential, peak in the late twenties, fade from 31 and retire. Rivals age, draft and sign too. Contracts run 1 to 3 years, and unhappy players ask for more or leave.
+- **Off-season**: review, contracts, 2-round rookie draft (weakest crew first, potential is a scout's guess), free agents.
+- **Money**: match purses less wages. Fame decides who will sign. Four upgrades with five levels each.
+- **History**: legacy tiers, crowns, all-time scorers, records and retired numbers. Three Crowns in five seasons is a dynasty.
+
+All numbers are in `src/config/dynasty.ts`. `npm run dynasty -- 20 3 4` runs 20 seasons for 3 seeds on autopilot, with a +4 edge for a human player.
+
 ## Career
 11 arenas, 33 crews, 165 rivals. Reputation opens cities, beating both local crews opens the boss, beating a crew opens its players. Boss players also want a rematch, a Freestyle Battle win, a trophy or a career milestone. 12-match seasons, four cups, sponsors, gear, court upgrades, morale and chemistry. A created keeper plays the whole career in goal and times their own dives.
 
