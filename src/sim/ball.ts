@@ -114,7 +114,7 @@ function sub(b: BallState, h: number, ev: SimEvent[] | null): number {
     if (vn < 0) {
       const tx = b.vx - vn * N.nx, tz = b.vz - vn * N.nz;
       b.vx = tx * BALL.wallT - vn * BALL.wallE * N.nx; b.vz = tz * BALL.wallT - vn * BALL.wallE * N.nz;
-      b.wx *= 0.4; b.wz *= 0.4; b.wy *= -0.35;
+      if (b.y < r + 0.06) { b.wx = b.vz / r; b.wz = -b.vx / r; } else { b.wx *= 0.4; b.wz *= 0.4; } b.wy *= -0.35; // a rolling ball keeps rolling, so ground banks hold their angle
       if (vn < -1.2) { b.wallHits++; b.walls++; ev?.push({ type: 'wall', v: -vn, x: b.x, y: b.y, z: b.z }); }
     }
   }

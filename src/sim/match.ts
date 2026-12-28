@@ -12,7 +12,7 @@ const S = { d: 0, nx: 0, nz: 0 };
 export const at = (p: PlayerState, k: Attr) => p.a.attrs[k] / 99;
 export const noAct = (): Act => ({ type: 'none', t: 0, dur: 0, contact: 0, cancel: 0, side: 1, aim: 0, h: 0, reach: 0, id: '' });
 
-interface User { team: 0 | 1; ctrl: number; lock: number; prev: UserInput; swT: number; assist: { pass: number; shot: number; autoSwitch: boolean } }
+interface User { off?: boolean; team: 0 | 1; ctrl: number; lock: number; prev: UserInput; swT: number; assist: { pass: number; shot: number; autoSwitch: boolean } }
 
 export class Match {
   setup: MatchSetup; rules: Rules; rng: Rng;
@@ -36,7 +36,7 @@ export class Match {
     this.tstats = [ts(), ts()];
     for (const team of [0, 1] as const) for (let s = 0; s <= this.rules.outfield; s++) {
       const a = setup.teams[team].players[s];
-      this.players.push({ i: this.players.length, team, slot: s, gk: s === 0, out: false, a, x: 0, z: 0, y: 0, vy: 0, vx: 0, vz: 0, face: 0, stamina: 1, act: noAct(), mx: 0, mz: 0, sprint: false, close: false, jockey: false, touchT: 0, sinceTouch: 9, foot: 1, noTouch: 0, immune: 0, stun: 0, charge: 0, charging: false, buffer: null, trickIx: 0, tr: null, stick: false, role: '', tx: 0, tz: 0, think: this.rng.next() * 0.3, tackleCd: 0, trickCd: 0, runT: 0, percVx: 0, percVz: 0, stats: emptyStats() });
+      this.players.push({ i: this.players.length, team, slot: s, gk: s === 0, out: false, a, x: 0, z: 0, y: 0, vy: 0, vx: 0, vz: 0, face: 0, stamina: 1, act: noAct(), mx: 0, mz: 0, sprint: false, close: false, jockey: false, touchT: 0, sinceTouch: 9, foot: 1, noTouch: 0, immune: 0, stun: 0, charge: 0, charging: false, buffer: null, trickIx: 0, tr: null, stick: false, diveReq: false, role: '', tx: 0, tz: 0, think: this.rng.next() * 0.3, tackleCd: 0, trickCd: 0, runT: 0, percVx: 0, percVz: 0, stats: emptyStats() });
     }
     this.users = setup.users.map((u, i) => ({ team: u.team, lock: u.lock ?? -1, ctrl: -1, prev: emptyInput(), swT: 0, assist: setup.assist?.[i] ?? { pass: 0.8, shot: 0.7, autoSwitch: true } }));
     this.kickTeam = this.rng.chance(0.5) ? 0 : 1;
@@ -69,7 +69,7 @@ export class Match {
     k.x = -0.55 * this.dir(k.team); k.z = 0; this.ball.ctrl = k.i; this.ball.last = k.i;
     if (active.length > 1) { const m = active.filter((p) => p !== k).reduce((a, b) => (Math.abs(a.x) < Math.abs(b.x) ? a : b)); m.x = -3.4 * this.dir(k.team); }
     this.possTeam = this.kickTeam; this.trickThisPoss = [false, false]; this.wallThisPoss = [false, false]; this.airGrace = 0; this.stuckT = 0;
-    this.users?.forEach((u) => { if (u.team === this.kickTeam && u.lock < 0 && !this.users.some((o) => o !== u && o.ctrl === k.i)) u.ctrl = k.i; });
+    this.users?.forEach((u) => { if (!u.off && u.team === this.kickTeam && u.lock < 0 && !this.users.some((o) => o !== u && o.ctrl === k.i)) u.ctrl = k.i; });
   }
 
   setPhase(p: Phase) { this.phase = p; this.phaseT = 0; this.emit('phase', { s: p }); }
@@ -167,7 +167,7 @@ export class Match {
   private switching(inputs: UserInput[]) {
     const b = this.ball, taken = (i: number, me: User) => this.users.some((o) => o !== me && o.ctrl === i);
     this.users.forEach((u, ix) => {
-      const inp = inputs[ix] ?? emptyInput(); u.swT = Math.max(0, u.swT - DT);
+      const inp = inputs[ix] ?? emptyInput(); u.swT = Math.max(0, u.swT - DT); if (u.off) return;
       if (u.lock >= 0) { const l = this.idx(u.team, u.lock); if (!this.players[l].out) { u.ctrl = l; return; } }
       const cur = this.players[u.ctrl], c = this.carrier;
       if (c && c.team === u.team) {
@@ -199,7 +199,7 @@ export class Match {
     });
   }
   private userControl(u: User, inp: UserInput) {
-    const p = this.players[u.ctrl], pv = u.prev, b = this.ball; if (!p) return;
+    const p = this.players[u.ctrl], pv = u.prev, b = this.ball; if (!p || u.off) return;
     const l = hyp(inp.mx, inp.mz), k = l > 1 ? 1 / l : 1;
     p.mx = inp.mx * k; p.mz = inp.mz * k; p.sprint = inp.sprint && p.stamina > 0.02; p.close = inp.close; p.jockey = false; p.role = 'user';
     const atk = this.attacking(u), press = (key: 'pass' | 'shoot' | 'lob' | 'through' | 'run' | 'mayhem' | 'sig') => inp[key] && !pv[key];
@@ -216,6 +216,7 @@ export class Match {
       if (press('run')) { const d = this.dir(u.team); const m = this.mates(p).filter((q) => !q.gk && !this.isUser(q)).sort((a, c) => (c.x - a.x) * d)[0]; if (m) { m.runT = 2.6; this.emit('callrun', { p: m.i }); } }
     } else {
       p.charging = false; p.charge = 0;
+      if (p.gk) { if (press('shoot') || press('lob')) p.diveReq = true; return; }
       if (press('shoot')) this.tackle(p, false);
       if (press('lob')) this.tackle(p, true);
       if (inp.through) this.rush[u.team] = true;
@@ -510,6 +511,8 @@ export class Match {
     if (p.sprint && mag > 0.5 && a.type === 'none') p.stamina = Math.max(0, p.stamina - (MOVE.sprintDrain - at(p, 'stamina') * MOVE.sprintDrainAttr) * DT); else p.stamina = Math.min(1, p.stamina + (MOVE.recover + at(p, 'stamina') * 0.05) * (mag > 0.5 ? 0.6 : 1.3) * DT);
     this.drift(p);
   }
+  /** Client-side prediction of one athlete's movement, using the same rules as the server. */
+  predictMove(p: PlayerState, inp: UserInput) { const l = hyp(inp.mx, inp.mz), k = l > 1 ? 1 / l : 1; p.mx = inp.mx * k; p.mz = inp.mz * k; p.sprint = inp.sprint && p.stamina > 0.02; p.close = inp.close; this.moveOne(p, 1); arenaSDF(p.x, p.z, S); if (S.d < 0.34) { p.x += S.nx * (0.34 - S.d); p.z += S.nz * (0.34 - S.d); } }
   private drift(p: PlayerState) { p.x += p.vx * DT; p.z += p.vz * DT; }
 
   // --------------------------------------------------------------- possession

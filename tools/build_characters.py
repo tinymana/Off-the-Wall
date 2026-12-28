@@ -262,7 +262,9 @@ def grid_eval(f, lo, hi, h):
     ax = [np.arange(lo[i], hi[i] + h, h, F) for i in range(3)]; nx, ny, nz = map(len, ax); vol = np.empty((nx, ny, nz), F); yy, zz = np.meshgrid(ax[1], ax[2], indexing='ij')
     for i in range(0, nx, 8): k = ax[0][i:i+8]; P = np.stack([np.repeat(k, ny*nz), np.tile(yy.ravel(), len(k)), np.tile(zz.ravel(), len(k))], 1); vol[i:i+8] = f(P).reshape(len(k), ny, nz)
     return vol, v3(*lo)
+LOD = 1.
 def mesh(f, lo, hi, h, tris, ink=.012):
+    tris = max(120, int(tris * LOD)); h = h if LOD == 1 else h * 1.25
     vol, o = grid_eval(f, lo, hi, h); V, I, _, _ = marching_cubes(vol, 0, spacing=(h, h, h)); V = V.astype(F) + o; I = I[:, ::-1].astype(np.uint32)
     # drop specks
     if len(I) > tris: V, I = fast_simplification.simplify(V, I.astype(np.int32), target_count=tris, agg=4); V = V.astype(F); I = I.astype(np.uint32)
@@ -277,13 +279,18 @@ class Out:
     def add(s, name, sex, V, N, I, mat, ink, trim=None, mass=None, extra=None, mask=None, uv=None):
         n = len(V); z = np.zeros(n, F); ix, w = RIG[sex].weights(V) if not name.startswith('hair_') and not name.startswith('acc_') else (np.tile(np.array([[4, 0, 0, 0]], np.uint8), (n, 1)), np.tile(v3(1, 0, 0, 0), (n, 1)))
         trim = z + 1 if trim is None else np.clip(trim * 10 + .5, 0, 1); data = np.stack([ink, trim, z if mass is None else mass, z if extra is None else extra], 1)
-        s.meshes[name] = dict(pos=V, nrm=N, idx=I, mat=np.broadcast_to(np.asarray(mat, np.uint8), n).copy(), data=np.clip(data * 255, 0, 255).astype(np.uint8), mask=np.zeros(n, np.uint8) if mask is None else mask, uv=np.zeros((n, 2), F) if uv is None else uv, joints=ix, weights=w, sex=sex); print(f'{name:16s} {n:6d} verts {len(I):6d} tris', flush=True)
+        s.meshes[('' if LOD == 1 else 'lo_') + name] = dict(pos=V, nrm=N, idx=I, mat=np.broadcast_to(np.asarray(mat, np.uint8), n).copy(), data=np.clip(data * 255, 0, 255).astype(np.uint8), mask=np.zeros(n, np.uint8) if mask is None else mask, uv=np.zeros((n, 2), F) if uv is None else uv, joints=ix, weights=w, sex=sex); print(f'{name:16s} {n:6d} verts {len(I):6d} tris', flush=True)
 RIG = dict(m=Rig('m'), f=Rig('f'))
 def mass_of(P):
     x, y, z = P.T; ax = np.abs(x); return np.clip(ss(.2, .5, y) * ss(1.56, 1.45, y) * (1 - .75 * np.exp(-((y - .51)/.05)**2)) * np.where((ax > .3) & (y > 1.05), ss(.62, .5, ax), 1), 0, 1)
 
 def build():
-    out = Out(); q = '--fast' in sys.argv; H = .009 if q else .0062
+    global LOD
+    out = Out()
+    for LOD in (1., .42): sculpt(out)
+    write(out, os.path.join(os.path.dirname(__file__), '..', 'public', 'models', 'characters.glb'))
+def sculpt(out):
+    q = '--fast' in sys.argv; H = .009 if q else .0062
     for sex in 'mf':
         g = RIG[sex]; f = lambda P: body(P, g); top = g.W[0] + .2
         V, N, I, ink = mesh(f, (-top, 0, -.17), (top, 1.85, .17), H, 9000)
@@ -311,7 +318,6 @@ def build():
     for k in ('dreads', 'braids', 'ponytail'):
         V, N, I, ink = mesh(h_fade if k == 'dreads' else h_ponybase, lo, hi, .0055, 700, .01); v, n, i, sw = strands(k); i2 = np.concatenate([I, i + len(V)]); s = np.concatenate([np.zeros(len(V), F), np.clip(sw / 1.25, 0, 1)]); a = np.concatenate([ink, np.clip(.55 - sw * .6, 0, 1)]); out.add('hair_' + k, 'm', np.concatenate([V, v]), np.concatenate([N, n]), i2, MAT['hair'], a, extra=s)
     for k, f, mt, t in (('headband', h_head_band, 'band', 700), ('bucket', h_bucket, 'hat', 1000), ('beanie', h_beanie, 'hat', 1100), ('cap', h_cap, 'hat', 1000), ('hoops', hoops, 'gold', 400)): V, N, I, ink = mesh(f, lo, hi, .0042 if k != 'hoops' else .003, t, .008); out.add('acc_' + k, 'm', V, N, I, MAT[mt], ink * .7)
-    write(out, os.path.join(os.path.dirname(__file__), '..', 'public', 'models', 'characters.glb'))
 def ns(fn, P, g, *a):
     """Garment as a solid (no hollow openings) for coverage tests."""
     global shell; keep = shell; globals()['shell'] = lambda P, d, i, z: d

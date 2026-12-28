@@ -83,7 +83,7 @@ export interface PlayerState {
   charge: number; charging: boolean;
   buffer: Buffered | null;
   trickIx: number; // next ball touch in the current trick
-  tr: TrickRun | null; stick: boolean; // stick: ball is resting on the body
+  tr: TrickRun | null; diveReq: boolean; stick: boolean; // stick: ball is resting on the body
   role: string; tx: number; tz: number; // AI target
   think: number; tackleCd: number; trickCd: number; runT: number;
   percVx: number; percVz: number; // lagged view of the carrier

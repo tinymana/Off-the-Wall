@@ -39,9 +39,10 @@ function one(m: Match, g: PlayerState) {
     // bodies in the way delay the read
     let screen = 0; for (const q of m.players) if (q !== g && !q.out) { const u = ((q.x - b.x) * (g.x - b.x) + (q.z - b.z) * (g.z - b.z)) / (hyp(g.x - b.x, g.z - b.z) ** 2 || 1); if (u > 0.08 && u < 0.92 && hyp(b.x + (g.x - b.x) * u - q.x, b.z + (g.z - b.z) * u - q.z) < 0.4) screen = 0.05; }
     const brain = m.skill(g.team), delay = KEEPER.react - at(g, 'gkReflex') * KEEPER.reactAttr + brain.react * 0.12 + screen;
-    if (k.seen > delay && t > -0.02 && t < 1.2 && onFrame && !m.busy(g)) {
+    const go = user ? g.diveReq : k.seen > delay; g.diveReq = false; // in the keeper career you time the dive yourself
+    if (go && t > -0.02 && t < 1.2 && onFrame && !m.busy(g)) {
       const wob = (1.1 - at(g, 'gkPosition')) * 0.35 * m.rng.gauss() * clamp(t * 2, 0.3, 1), z = b.z + b.vz * t + wob, y = clamp(py(t) + wob * 0.5, 0.15, GH + 0.2), dz = z - g.z, ad = Math.abs(dz);
-      if (t < 0.5 + ad * 0.05 || k.decided) {
+      if (user || t < 0.5 + ad * 0.05 || k.decided) {
         const side = Math.sign(dz) * out; // +1 keeper's right
         const reach = KEEPER.armSpan + 0.25;
         if (ad < 0.5) m.setAct(g, 'save', 0.5, { side: side || 1, h: y, reach: ad, cancel: 0.42, aim: heading(out, 0) });
@@ -52,7 +53,7 @@ function one(m: Match, g: PlayerState) {
     }
   } else { k.seen = -1; k.decided = false; }
 
-  if (user) return;
+  if (user) { if (g.diveReq && !m.busy(g)) { g.diveReq = false; const s = Math.sign(g.mz || b.z - g.z) || 1; m.setAct(g, 'dive', 1.05, { side: s * out, h: 0.8, reach: 1.3, cancel: 0.8, aim: heading(out, 0) }); g.vz = s * (KEEPER.diveSpeed + at(g, 'gkReflex') * 1.2); g.face = heading(out, 0); } g.jockey = true; return; }
   if (g.act.type !== 'none') { g.mx = g.mz = 0; return; }
   // --- positioning
   const c = b.ctrl >= 0 ? m.players[b.ctrl] : null, dx = b.x - own, dist = hyp(dx, b.z), box = Math.abs(dx) < KEEPER.boxX && Math.abs(b.z) < KEEPER.boxZ;

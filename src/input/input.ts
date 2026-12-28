@@ -8,12 +8,13 @@ export type Device = { kind: 'keys' } | { kind: 'touch' } | { kind: 'pad'; index
 
 /** Turns right-stick movement into gesture strings relative to where the player faces. */
 export class Gesture {
-  seq: string[] = []; last = ''; idle = 0; face = 0; centered = true; side = 1; out = ''; hold = 0;
+  seq: string[] = []; last = ''; idle = 0; face = 0; centered = true; side = 1; out = ''; hold = 0; locked = false; // after a full circle, wait for the stick to come home
   feed(x: number, z: number, face: number, dt: number): { g: string; side: number } | null {
     const m = hyp(x, z); this.hold = m > 0.55 ? this.hold + dt : 0;
+    if (this.locked) { if (m < 0.35) { this.locked = false; this.centered = true; } return null; }
     if (m > 0.55) {
       if (!this.seq.length) { this.face = face; this.side = 1; } const a = angDiff(this.face, heading(x, z)), q = Math.abs(a) < 0.72 ? 'F' : Math.abs(a) > 2.42 ? 'B' : a < 0 ? 'R' : 'L';
-      if (q !== this.last || this.centered) { this.seq.push(q); this.last = q; } this.centered = false; this.idle = 0; if (new Set(this.seq).size >= 4 || this.seq.length >= 5) return this.fire(); return null;
+      if (q !== this.last || this.centered) { this.seq.push(q); this.last = q; } this.centered = false; this.idle = 0; if (new Set(this.seq).size >= 4 || this.seq.length >= 5) { this.locked = true; return this.fire(); } return null;
     }
     if (m < 0.35) { this.centered = true; if (this.seq.length) { this.idle += dt; if (this.idle > 0.085) return this.fire(); } } return null;
   }

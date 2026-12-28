@@ -1,0 +1,28 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import * as C from '../src/career/career';
+import * as Store from '../src/career/store';
+import { allPlayers, houseTeam, teamOf, type Look } from '../src/career/roster';
+import { Match } from '../src/sim/match';
+import { ATTRS } from '../src/sim/types';
+const crew: C.CrewInfo = { name: 'Test FC', short: 'TST', colors: ['#ffee00', '#111111', '#ff2f92'], crest: { shape: 0, icon: '★', ring: true }, home: 'foundry', style: 'balanced', mayhem: 'earthquake' }; const me = () => C.rookie(houseTeam().players[1].look as Look, 'A B', 'Bee', 'THE MAGICIAN', 1, 10, 'LA'); const fresh = () => C.newCareer(0, structuredClone(crew), me(), 7);
+const res = (id: string, win = true): C.MatchResult => ({ crew: id, win, draw: false, gf: win ? 4 : 1, ga: win ? 1 : 3, stats: { goals: 4, nutmegs: 2, ankles: 3, wallPasses: 5 }, per: { me: { goals: 2, assists: 1, tricks: 4, nutmegs: 2, tackles: 1, saves: 0, rating: 8 } }, potm: 'me', style: 9000 });
+describe('roster', () => { it('has 100+ different recruitable players', () => { const p = allPlayers(); expect(p.length).toBeGreaterThanOrEqual(100); expect(new Set(p.map((q) => q.id)).size).toBe(p.length); expect(new Set(p.map((q) => q.nick)).size).toBe(p.length); expect(new Set(p.map((q) => ATTRS.map((k) => q.attrs[k]).join())).size).toBe(p.length); for (const q of p) for (const k of ATTRS) { expect(q.attrs[k]).toBeGreaterThanOrEqual(1); expect(q.attrs[k]).toBeLessThanOrEqual(99); } }); });
+describe('career', () => {
+  it('starts small', () => { const s = fresh(); expect(s.cash).toBe(500); expect(s.rep).toBe(0); expect(s.lineup.length).toBe(5); expect(C.myTeam(s).players[0].archetype).toBe('THE WALL'); const o = C.ovrOf(s.players.find((p) => p.id === 'me')!); expect(o).toBeGreaterThanOrEqual(55); expect(o).toBeLessThanOrEqual(60); });
+  it('pays more for winning than losing and less for repeats', () => { const a = C.applyResult(fresh(), res('eastlot')), b = C.applyResult(fresh(), res('eastlot', false)); expect(a.cash).toBeGreaterThan(b.cash); expect(a.rep).toBeGreaterThan(0); expect(b.rep).toBe(0); const s = fresh(); C.applyResult(s, res('eastlot')); expect(C.applyResult(s, res('eastlot')).rep).toBeLessThan(a.rep); });
+  it('unlocks the boss after both locals, then the next city', () => { const s = fresh(); expect(C.crewOpen(s, 'wrecking')).toBe(false); C.applyResult(s, res('eastlot')); C.applyResult(s, res('harbor')); expect(C.crewOpen(s, 'wrecking')).toBe(true); C.applyResult(s, res('wrecking')); expect(C.arenaOpen(s, 'borough')).toBe(true); expect(s.mayhems).toContain('wrecking_ball'); });
+  it('recruits only when every condition is met', () => { const s = fresh(); expect(C.offers(s).length).toBe(0); C.applyResult(s, res('eastlot')); s.cash = 0; expect(C.offers(s).some((o) => o.ok)).toBe(false); s.cash = 99999; s.rep = 99999; const o = C.offers(s).find((q) => q.ok)!; expect(C.recruit(s, o.p.id)).toBe(true); expect(s.players.length).toBe(6); expect(C.recruit(s, o.p.id)).toBe(false); });
+  it('levels up, spends points and keeps keepers in goal', () => { const s = fresh(); for (let i = 0; i < 4; i++) C.applyResult(s, res('eastlot')); const p = s.players.find((q) => q.id === 'me')!; expect(p.level).toBeGreaterThan(1); const v = p.attrs.speed; expect(C.spend(s, 'me', 'speed')).toBe(true); expect(p.attrs.speed).toBeGreaterThan(v); expect(C.swapIn(s, 0, 'me')).toBe(false); });
+  it('uses results straight from a simulated match', () => { const s = fresh(), m = new Match({ teams: [C.myTeam(s), teamOf('eastlot')], rules: { halfLength: 30 }, difficulty: [1, 0], seed: 4, users: [] }); m.start(); for (let i = 0; i < 60 * 600 && m.phase !== 'end'; i++) m.step([]); const r = C.applyResult(s, C.resultOf(m, 'eastlot')); expect(r.cash).toBeGreaterThan(0); expect(s.played).toBe(1); });
+});
+describe('tournament', () => {
+  it('runs three rounds to a title', () => { const s = fresh(); s.rep = 500; s.cash = 1000; expect(C.enterCup(s, 'street')).toBe(true); const seen = new Set<string>(); for (let i = 0; i < 3; i++) { const o = C.cupOpponent(s)!; expect(o).toBeTruthy(); expect(seen.has(o)).toBe(false); seen.add(o); const r = C.cupResult(s, true); expect(r.over).toBe(i === 2); expect(r.champion).toBe(i === 2); } expect(s.titles.length).toBe(1); expect(s.cup).toBeNull(); });
+  it('a loss knocks you out', () => { const s = fresh(); s.rep = 500; s.cash = 1000; C.enterCup(s, 'street'); expect(C.cupResult(s, false).over).toBe(true); expect(s.titles.length).toBe(0); });
+});
+describe('saves', () => {
+  beforeEach(async () => { await Store.wipeCareer(0); });
+  it('round-trips', async () => { const s = fresh(); C.applyResult(s, res('eastlot')); await Store.saveCareer(s); const b = await Store.loadCareer(0); expect(b.save!.cash).toBe(s.cash); expect(b.save!.players.length).toBe(s.players.length); });
+  it('falls back to the backup when the save is damaged', async () => { const s = fresh(); await Store.saveCareer(s); s.cash = 777; await Store.saveCareer(s); const w = (await Store.get<{ json: string }>('slot0'))!; await Store.put('slot0', { ...w, json: w.json.slice(0, 50) }); const r = await Store.loadCareer(0); expect(r.recovered).toBe(true); expect(r.save!.cash).toBe(500); });
+  it('exports, imports and rejects foreign files', () => { const s = fresh(); expect(Store.importCareer(Store.exportCareer(s)).crew.name).toBe('Test FC'); expect(() => Store.importCareer('{"game":"other"}')).toThrow(); });
+  it('migrates old versions', () => { const s = fresh() as unknown as Record<string, unknown>; s.v = 1; delete s.flags; delete s.sponsorsDone; const o = C.migrate(s); expect(o.v).toBe(C.SAVE_V); expect(o.flags).toEqual([]); });
+});
