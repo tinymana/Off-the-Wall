@@ -1,7 +1,7 @@
 // Career pacing, prices and rewards.
 export const ECON = {
   startCash: 500, lossShare: 0.25, repeatShare: 0.35, repeatRep: 0.15,
-  goalBonus: 12, cleanSheet: 60, styleCash: 0.012,
+  goalBonus: 12, cleanSheet: 60, styleCash: 0.004,
   signingBase: 120, seasonMatches: 12, maxRoster: 12,
   xp: { win: 120, loss: 60, goal: 25, assist: 20, trick: 5, nutmeg: 12, tackle: 5, save: 14, potm: 50 },
   levelXp: (lvl: number) => 90 + lvl * 32, spPerLevel: 3,

@@ -32,7 +32,7 @@ export class Input {
   down = new Set<string>(); pressed = new Set<string>(); touch = touchState(); set: InputSettings; gest: Gesture[] = [0, 1, 2, 3].map(() => new Gesture()); lastKind: 'keys' | 'pad' | 'touch' = 'ontouchstart' in window ? 'touch' : 'keys'; padKind: 'xbox' | 'ps' = 'xbox'; onAny: (() => void) | null = null; capture: ((code: string) => void) | null = null; prevPad: boolean[][] = [];
   constructor(s: InputSettings) {
     this.set = s; addEventListener('keydown', (e) => { if (this.capture) { e.preventDefault(); const c = this.capture; this.capture = null; c(e.code); return; } if ((e.target as HTMLElement)?.tagName === 'INPUT') return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) { this.down.add(e.code); this.pressed.add(e.code); this.lastKind = 'keys'; this.onAny?.(); } });
-    addEventListener('keyup', (e) => this.down.delete(e.code)); addEventListener('blur', () => { this.down.clear(); }); addEventListener('touchstart', () => { this.lastKind = 'touch'; }, { passive: true });
+    addEventListener('keyup', (e) => this.down.delete(e.code)); addEventListener('blur', () => { this.down.clear(); }); addEventListener('touchstart', () => { this.lastKind = 'touch'; this.pressed.add('Touch'); }, { passive: true }); addEventListener('mousedown', () => this.pressed.add('Touch'));
   }
   pads() { return [...(navigator.getGamepads?.() ?? [])].filter((p): p is Gamepad => !!p && p.connected); }
   private ax(v: number) { const d = this.set.deadzone, a = Math.abs(v); return a < d ? 0 : Math.sign(v) * Math.min(1, ((a - d) / (1 - d)) * this.set.sensitivity); }

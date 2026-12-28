@@ -6,7 +6,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font:500 var(--u)/1.25 'Barlow Condensed',system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ui,#hud,#touch{position:fixed;inset:0}
-#hud,#touch{pointer-events:none}
+#hud,#touch,#ui{pointer-events:none}
+#ui>*{pointer-events:auto}#ui>.dlg{pointer-events:none}#hud{z-index:1}#touch{z-index:2}#ui{z-index:3}
 h1,h2,h3,.big{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.02em;margin:0;line-height:.95}
 button,select,input{font:inherit;color:inherit}
 .hide{display:none!important}
@@ -105,3 +106,5 @@ input.txt{background:#fff;color:var(--ink);border:3px solid var(--ink);padding:.
 .tb.sh{background:#ffee00e6;font-size:1.35em}.tb.tr{background:#ff2f92e0;color:#fff}.tb.my{background:var(--pink);color:#fff;font-size:1.15em;border-radius:12px;animation:hp .35s infinite alternate}
 .tb svg{position:absolute;inset:0}.pausebtn{position:absolute;top:calc(8px + var(--st));right:calc(10px + var(--sr));width:46px;height:46px;border:3px solid var(--ink);background:#f6f1e4d9;color:var(--ink);font:400 1.1em Bangers;pointer-events:auto;transform:skewX(-8deg);cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+
+.rot{display:none}@media (orientation:portrait) and (max-aspect-ratio:4/5){.rot{display:block;position:absolute;top:22%;left:50%;transform:translateX(-50%) skewX(-8deg);background:var(--yel);color:var(--ink);border:3px solid var(--ink);font:400 1.3em Bangers;padding:.2em .8em;pointer-events:none!important;white-space:nowrap}}
