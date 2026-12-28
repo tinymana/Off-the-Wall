@@ -1,0 +1,30 @@
+{
+  "name": "off-the-wall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OFF THE WALL - 5v5 arcade indoor soccer. Tiny Mana Studios.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "sim": "tsx tools/simulate.ts",
+    "server": "tsx server/index.ts",
+    "characters": "python3 tools/build_characters.py"
+  },
+  "dependencies": {
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
