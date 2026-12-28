@@ -4,7 +4,7 @@
 | --- | --- |
 | 1 Playable foundation | Done |
 | 2 Arcade gameplay | Done: 35 tricks, ankle breakers, Hype, combos, 6 Mayhem moves |
-| 3 Presentation | Done: menus, creator, music, crowd, commentary, replays, stats |
+| 3 Presentation | Done: menus, creator, recorded music with vocals, crowd, announcer and boss voices, replays, stats |
 | 4 Career | Done: 11 arenas, 33 crews, recruiting, progression, cups, shop, saves |
 | 4b Dynasty | Done: 4 divisions, playoffs, draft, contracts, free agents, ageing, upgrades, trophy room, saves |
 | 5 Multiplayer | Local and online built and tested on one machine. Not hosted, not tested between real networks |

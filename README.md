@@ -38,7 +38,7 @@ Quick links while developing: `/?match=vice&arena=neon&d=2` starts a match again
 | `src/render` | Toon shaders, characters, animation, arenas, effects, camera |
 | `src/career` | Roster generation, career rules, Dynasty, saves |
 | `src/game` | Match runner, replays, training drills |
-| `src/ui`, `src/input`, `src/audio` | Menus and HUD, controls, sound |
+| `src/ui`, `src/input`, `src/audio` | Menus and HUD, controls, sound (recordings live in `public/audio`) |
 | `src/net`, `server` | Online client and server |
 | `public/art` | Supplied OFF THE WALL key art and logo |
 
