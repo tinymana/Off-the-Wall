@@ -17,7 +17,7 @@ export interface Player extends Athlete {
 
 export const SKINS = ['#ffe0c4', '#f3c79f', '#dfa677', '#c68649', '#a9682f', '#8a4f25', '#6b3a1c', '#4b2916'];
 export const HAIRS = ['bald', 'buzz', 'fade', 'flattop', 'short', 'slick', 'spiky', 'curly', 'afro', 'dreads', 'braids', 'ponytail', 'puff', 'bun', 'long', 'mohawk', 'undercut'];
-export const HAIR_COLORS = ['#17120f', '#33211a', '#5c3a22', '#8f5a2c', '#c98d3f', '#ecd079', '#a83a1e', '#d8d8d8', '#ff2f92', '#17c9d9', '#8dff3a', '#7a3cff'];
+export const HAIR_COLORS = ['#261a15', '#3d271d', '#5c3a22', '#8f5a2c', '#c98d3f', '#ecd079', '#a83a1e', '#d8d8d8', '#ff2f92', '#17c9d9', '#8dff3a', '#7a3cff'];
 export const PERSONALITIES = ['Loudmouth', 'Ice Cold', 'Class Clown', 'Grinder', 'Perfectionist', 'Hothead', 'Mentor', 'Lone Wolf', 'Hype Machine', 'Old Soul'];
 
 /** Each archetype's strengths, as offsets from the player's level. */
@@ -46,7 +46,7 @@ export function makeAttrs(level: number, arch: string, r: Rng): Attrs {
   for (let i = 0; i < 6; i++) { const d = level - overall(a, gk); if (Math.abs(d) < 1) break; for (const k of ATTRS) if (gk || !GK.includes(k)) a[k] = clamp(a[k] + d, 12, 99); }
   return a;
 }
-const HOODS: Record<string, number[]> = { foundry: [1, 2, 3, 4, 5, 6], borough: [1, 2, 3, 4, 5, 6, 7], afterhours: [1, 2, 3, 4, 5], sotano: [2, 3, 3, 4], rooftop: [1, 3, 4, 5, 6, 7], platform: [0, 1, 3, 5, 6, 7], docks: [0, 0, 1, 2, 3], bunker: [0, 1, 1, 2, 3], neon: [0, 1, 1, 2], highroller: [0, 1, 2, 4, 6], thunderdrome: [0, 2, 4, 5, 7] };
+const HOODS: Record<string, number[]> = { foundry: [1, 2, 3, 4, 5, 6], borough: [1, 2, 3, 4, 5, 6, 7], afterhours: [1, 2, 3, 4, 5], sotano: [2, 3, 3, 4], rooftop: [1, 3, 4, 5, 6, 7], platform: [0, 1, 3, 5, 6, 7], docks: [0, 0, 1, 2, 3], bunker: [0, 1, 1, 2, 3], neon: [0, 1, 1, 2], highroller: [0, 1, 2, 4, 6], thunderdome: [0, 2, 4, 5, 7] };
 const hairFor = (sex: 'm' | 'f', r: Rng) => r.pick(sex === 'f' ? ['ponytail', 'braids', 'puff', 'bun', 'long', 'short', 'undercut', 'curly'] : ['buzz', 'fade', 'flattop', 'short', 'slick', 'spiky', 'curly', 'afro', 'dreads', 'mohawk', 'bald', 'undercut']);
 export function makeLook(sex: 'm' | 'f', arch: string, skin: number, hair: string, r: Rng, accent: string, shoe: string): Look {
   const big = arch === 'THE TANK' ? 0.85 : arch === 'THE WALL' ? 0.65 : arch === 'THE GHOST' || arch === 'THE MAGICIAN' ? 0.25 : 0.45, bald = hair === 'beardo';
@@ -93,7 +93,7 @@ export const teamOvr = (t: { players: Athlete[] }) => Math.round(t.players.slice
 /** The house team used in Play Now, modelled on the key art. */
 export function houseTeam(level = 76): TeamSetup {
   const r = new Rng(77), A = ARENAS[0], c: CrewDef = { id: 'offwall', name: 'Off The Wall', short: 'OTW', style: 'balanced', mayhem: 'sky_high', ovr: level, colors: ['#ffee00', '#1b1b20', '#ff2f92'] };
-  const mk = (i: number, f: string, n: string, l: string, sx: 'm' | 'f', ar: string, hair: string, num: number, sig: string, skin: number, o: Partial<Look>) => { const p = build(`offwall-${i}`, f, n, l, sx, ar, hair, num, sig, level, A, c, r); Object.assign(p.look, { skin, shoe: '#ff2f92', shoeAccent: '#ffee00', top: i ? 'tank' : 'jersey', bottom: 'shorts', socks: '#f4f1ea', headband: '', sleeve: '', tattoo: 0, hairColor: '#1d1410', ...o }); return p; };
+  const mk = (i: number, f: string, n: string, l: string, sx: 'm' | 'f', ar: string, hair: string, num: number, sig: string, skin: number, o: Partial<Look>) => { const p = build(`offwall-${i}`, f, n, l, sx, ar, hair, num, sig, level, A, c, r); Object.assign(p.look, { skin, shoe: '#ff2f92', shoeAccent: '#ffee00', top: i ? 'tank' : 'jersey', bottom: 'shorts', socks: '#f4f1ea', headband: '', sleeve: '', tattoo: 0, hairColor: '#3a241a', ...o }); return p; };
   const players = [
     mk(0, 'Marco', 'Mitts', 'Bellini', 'm', 'THE WALL', 'curly', 1, 'drag_back', 1, { hairColor: '#4a2d1c', beard: 2, shoe: '#17171b', shoeAccent: '#8dff3a' }),
     mk(1, 'Jaylen', 'Ricochet', 'Cole', 'm', 'THE ACROBAT', 'dreads', 10, 'flick_bicycle', 5, { beard: 1, wrist: '#141414', build: 0.6, shoulders: 0.7 }),

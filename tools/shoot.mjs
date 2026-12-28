@@ -1,0 +1,8 @@
+// node tools/shoot.mjs <page> <out-prefix> "<js>" ["<js>" ...]  - drives headless Chrome and saves a frame after each snippet
+import { chromium } from 'playwright-core'; import fs from 'node:fs';
+const [, , page, out, ...js] = process.argv; const [W, H] = (process.env.SIZE ?? '1280x640').split('x').map(Number);
+const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +(process.env.DPR ?? 1), hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH }); const p = await ctx.newPage(); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning' || process.env.LOG) console.log('[' + m.type() + ']', m.text().slice(0, 600)); }); p.on('pageerror', (e) => console.log('[pageerror]', e.message, e.stack?.split('\n')[1]));
+if (process.env.PRE) js[0] = fs.readFileSync(process.env.PRE,'utf8') + ';' + js[0];
+await p.goto((process.env.BASE ?? 'http://localhost:5173/') + page, { waitUntil: 'load' }); await p.waitForFunction(process.env.READY ?? 'window.lab', null, { timeout: 90000 }); fs.mkdirSync('.shots', { recursive: true });
+for (let i = 0; i < js.length; i++) { const r = await p.evaluate(js[i]); if (r !== undefined && r !== null) console.log(typeof r === 'string' ? r : JSON.stringify(r)); if (!process.env.NOSHOT) await p.screenshot({ path: `.shots/${out}${i}.jpg`, type: 'jpeg', quality: 82 }); } await b.close();
